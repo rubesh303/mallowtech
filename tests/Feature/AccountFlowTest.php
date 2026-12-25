@@ -176,6 +176,27 @@ class AccountFlowTest extends TestCase
                 'overage_units' => 25,
                 'overage_amount_cents' => 125,
             ]);
+            $sampleInvoice = Invoice::query()->create([
+                'merchant_id' => $merchant->id,
+                'customer_id' => $customer->id,
+                'subscription_id' => $subscription->id,
+                'period_start' => '2026-10-01 00:00:00',
+                'period_end' => '2026-11-01 00:00:00',
+                'base_amount_cents' => 1000,
+                'overage_amount_cents' => 50,
+                'total_amount_cents' => 1050,
+                'status' => 'sample',
+                'is_sample' => true,
+            ]);
+            $sampleInvoice->lines()->create([
+                'subscription_period_id' => $period->id,
+                'plan_name' => 'Sample plan',
+                'base_amount_cents' => 1000,
+                'included_units' => 100,
+                'usage_units' => 110,
+                'overage_units' => 10,
+                'overage_amount_cents' => 50,
+            ]);
 
             $otherMerchant = Merchant::query()->create(['name' => 'Other']);
             $otherCustomer = $otherMerchant->customers()->create([
@@ -208,10 +229,12 @@ class AccountFlowTest extends TestCase
                 ->assertJsonPath('subscription.usage_units', 125)
                 ->assertJsonPath('daily_usage.0.date', '2026-12-22')
                 ->assertJsonPath('daily_usage.0.units', 125)
-                ->assertJsonCount(1, 'invoices')
+                ->assertJsonCount(2, 'invoices')
                 ->assertJsonPath('invoices.0.id', $invoice->id)
                 ->assertJsonPath('invoices.0.total_amount_cents', 2125)
-                ->assertJsonPath('invoices.0.lines.0.overage_units', 25);
+                ->assertJsonPath('invoices.0.lines.0.overage_units', 25)
+                ->assertJsonPath('invoices.1.id', $sampleInvoice->id)
+                ->assertJsonPath('invoices.1.is_sample', true);
         } finally {
             Carbon::setTestNow();
             CarbonImmutable::setTestNow();

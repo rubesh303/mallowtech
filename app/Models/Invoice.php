@@ -18,7 +18,15 @@ class Invoice extends Model
         'overage_amount_cents',
         'total_amount_cents',
         'status',
+        'is_sample',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_sample' => 'boolean',
+        ];
+    }
 
     public function lines(): HasMany
     {

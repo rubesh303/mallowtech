@@ -69,7 +69,7 @@ class CustomerPortalController extends Controller
         $invoices = Invoice::query()
             ->where('merchant_id', $customer->merchant_id)
             ->where('customer_id', $customer->id)
-            ->where('status', 'issued')
+            ->whereIn('status', ['issued', 'sample'])
             ->with(['lines' => fn ($query) => $query->select([
                 'id',
                 'invoice_id',
@@ -90,6 +90,7 @@ class CustomerPortalController extends Controller
                 'overage_amount_cents',
                 'total_amount_cents',
                 'status',
+                'is_sample',
             ])
             ->map(fn (Invoice $invoice) => [
                 'id' => $invoice->id,
@@ -99,6 +100,7 @@ class CustomerPortalController extends Controller
                 'overage_amount_cents' => (int) $invoice->overage_amount_cents,
                 'total_amount_cents' => (int) $invoice->total_amount_cents,
                 'status' => $invoice->status,
+                'is_sample' => $invoice->is_sample,
                 'lines' => $invoice->lines->map(fn ($line) => [
                     'plan_name' => $line->plan_name,
                     'base_amount_cents' => (int) $line->base_amount_cents,

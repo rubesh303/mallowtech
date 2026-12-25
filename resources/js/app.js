@@ -479,7 +479,7 @@ if (customerPortal) {
             title.textContent = `Invoice #${invoice.id}`;
             const status = document.createElement('span');
             status.className = 'invoice-status';
-            status.textContent = invoice.status;
+            status.textContent = invoice.is_sample ? 'Sample' : invoice.status;
             header.append(title, status);
 
             const period = document.createElement('p');
